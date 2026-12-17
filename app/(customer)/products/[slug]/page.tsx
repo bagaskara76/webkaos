@@ -7,6 +7,7 @@ import { formatIDR, formatIndonesianDate } from "@/lib/utils/format";
 import { Badge, getProductStatusVariant } from "@/components/ui/Badge";
 import { ProductGallery } from "@/components/customer/ProductGallery";
 import { SizeChartTable } from "@/components/customer/SizeChartTable";
+import { SizeMatcher } from "@/components/customer/SizeMatcher";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 
 export const dynamic = "force-dynamic";
@@ -121,6 +122,12 @@ export default async function ProductDetailPage({
                     {size}
                   </span>
                 ))}
+              </div>
+              <div className="mt-4">
+                <SizeMatcher
+                  availableSizes={product.sizes}
+                  sizeChart={product.size_chart}
+                />
               </div>
             </div>
           </div>
