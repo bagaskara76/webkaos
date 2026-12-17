@@ -7,6 +7,7 @@ import { usePathname } from "next/navigation";
 import { Menu, X } from "lucide-react";
 import { BRAND_NAME } from "@/lib/constants/brand";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const NAV_LINKS = [
   { href: "/", label: "Home" },
@@ -68,7 +69,8 @@ export function Navbar() {
         </nav>
 
         {/* Right Actions */}
-        <div className="flex items-center gap-3">
+        <div className="flex items-center gap-2.5">
+          <ThemeToggle />
           <div className="hidden md:block">
             <WhatsAppButton label="WhatsApp" size="sm" variant="primary" />
           </div>
@@ -76,7 +78,7 @@ export function Navbar() {
           <button
             type="button"
             onClick={() => setMobileOpen((prev) => !prev)}
-            className="inline-flex h-10 w-10 items-center justify-center border border-zinc-800 text-zinc-300 transition hover:border-zinc-600 hover:text-white md:hidden"
+            className="inline-flex h-9 w-9 items-center justify-center border border-zinc-800 text-zinc-300 transition hover:border-zinc-600 hover:text-white md:hidden"
             aria-label={mobileOpen ? "Tutup menu" : "Buka menu"}
             aria-expanded={mobileOpen}
           >

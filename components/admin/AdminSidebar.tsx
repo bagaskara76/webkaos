@@ -18,6 +18,7 @@ import {
 } from "lucide-react";
 import { BRAND_NAME } from "@/lib/constants/brand";
 import { createClient } from "@/lib/supabase/client";
+import { ThemeToggle } from "@/components/ui/ThemeToggle";
 
 const MENU_ITEMS = [
   { href: "/admin/dashboard", label: "Overview", icon: LayoutDashboard },
@@ -118,11 +119,14 @@ export function AdminSidebar({ adminEmail }: AdminSidebarProps) {
 
       {/* Bottom */}
       <div className="space-y-3 border-t border-zinc-800 pt-5">
-        <div className="px-2">
-          <p className="font-mono text-[10px] tracking-wider text-zinc-500 uppercase">
-            Signed in as
-          </p>
-          <p className="mt-0.5 truncate text-xs text-zinc-200">{adminEmail}</p>
+        <div className="flex items-center justify-between gap-2 px-1">
+          <div className="min-w-0">
+            <p className="font-mono text-[10px] tracking-wider text-zinc-500 uppercase">
+              Signed in as
+            </p>
+            <p className="mt-0.5 truncate text-xs text-zinc-200">{adminEmail}</p>
+          </div>
+          <ThemeToggle compact />
         </div>
 
         <Link
@@ -166,14 +170,17 @@ export function AdminSidebar({ adminEmail }: AdminSidebarProps) {
           </span>
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          className="border border-zinc-800 p-2 text-zinc-300 hover:text-white"
-          aria-label="Buka menu admin"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
+        <div className="flex items-center gap-2">
+          <ThemeToggle compact />
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            className="border border-zinc-800 p-2 text-zinc-300 hover:text-white"
+            aria-label="Buka menu admin"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       {/* Desktop Fixed Sidebar */}
