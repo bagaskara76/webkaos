@@ -56,7 +56,7 @@ function recommendSize(
     }
   }
 
-  const fitLabel = fit === "oversized" ? "oversized/relaxed" : "regular";
+  const fitLabel = fit === "oversized" ? "loose" : "regular";
   return {
     size: bestRow.size,
     chest_cm: bestRow.chest_cm,
@@ -194,7 +194,7 @@ export function SizeMatcher({ availableSizes, sizeChart }: SizeMatcherProps) {
                       : "border-zinc-800 bg-zinc-900/60 text-zinc-400 hover:text-white"
                   }`}
                 >
-                  Oversized / Loose
+                  Loose
                 </button>
               </div>
             </div>
