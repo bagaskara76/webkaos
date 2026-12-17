@@ -682,7 +682,6 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
                         <th className="px-3 py-2">Size</th>
                         <th className="px-3 py-2">Lebar Dada</th>
                         <th className="px-3 py-2">Panjang</th>
-                        <th className="px-3 py-2">Lengan</th>
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-zinc-900">
@@ -713,20 +712,6 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
                                 updateSizeChartRow(
                                   idx,
                                   "length_cm",
-                                  e.target.value
-                                )
-                              }
-                              className="w-20 border border-zinc-800 bg-zinc-900 px-2 py-1 text-white"
-                            />
-                          </td>
-                          <td className="px-3 py-1.5">
-                            <input
-                              type="number"
-                              value={row.sleeve_cm ?? 22}
-                              onChange={(e) =>
-                                updateSizeChartRow(
-                                  idx,
-                                  "sleeve_cm",
                                   e.target.value
                                 )
                               }

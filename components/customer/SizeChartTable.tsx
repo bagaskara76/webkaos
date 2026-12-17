@@ -16,7 +16,6 @@ export function SizeChartTable({ rows }: SizeChartTableProps) {
             <th className="px-4 py-3">Size</th>
             <th className="px-4 py-3">Lebar Dada (cm)</th>
             <th className="px-4 py-3">Panjang (cm)</th>
-            <th className="px-4 py-3">Lengan (cm)</th>
           </tr>
         </thead>
         <tbody className="divide-y divide-zinc-900 bg-zinc-950 font-mono text-zinc-200">
@@ -27,7 +26,6 @@ export function SizeChartTable({ rows }: SizeChartTableProps) {
               </td>
               <td className="px-4 py-2.5">{row.chest_cm}</td>
               <td className="px-4 py-2.5">{row.length_cm}</td>
-              <td className="px-4 py-2.5">{row.sleeve_cm ?? "-"}</td>
             </tr>
           ))}
         </tbody>
