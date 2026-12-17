@@ -3,7 +3,10 @@ import type { Metadata } from "next";
 import Image from "next/image";
 import Link from "next/link";
 import { BRAND_NAME } from "@/lib/constants/brand";
+import { isSupabaseConfigured } from "@/lib/data/public-catalog";
 import { AdminLoginForm } from "@/components/admin/AdminLoginForm";
+
+export const dynamic = "force-dynamic";
 
 export const metadata: Metadata = {
   title: "Admin Login",
@@ -11,6 +14,8 @@ export const metadata: Metadata = {
 };
 
 export default function AdminLoginPage() {
+  const supabaseConfigured = isSupabaseConfigured();
+
   return (
     <main className="flex min-h-screen flex-col items-center justify-center bg-zinc-950 px-4 py-12">
       <div className="w-full max-w-md border border-zinc-800 bg-zinc-950 p-8 shadow-2xl">
@@ -38,7 +43,7 @@ export default function AdminLoginPage() {
 
         <div className="mt-8">
           <Suspense fallback={null}>
-            <AdminLoginForm />
+            <AdminLoginForm supabaseConfigured={supabaseConfigured} />
           </Suspense>
         </div>
 

@@ -81,9 +81,17 @@ export function Footer() {
           <p>
             © {new Date().getFullYear()} {BRAND_NAME}. All rights reserved.
           </p>
-          <p className="font-mono tracking-wider uppercase">
-            Streetwear Pre-Order & Production Tracking
-          </p>
+          <div className="flex items-center gap-4">
+            <p className="font-mono tracking-wider uppercase">
+              Streetwear Pre-Order & Production Tracking
+            </p>
+            <Link
+              href="/admin/login"
+              className="border-l border-zinc-800 pl-4 font-mono text-[11px] tracking-wider text-zinc-500 uppercase transition hover:text-white"
+            >
+              Admin Login
+            </Link>
+          </div>
         </div>
       </div>
     </footer>
