@@ -19,7 +19,6 @@ import type {
 } from "@/types/database";
 import {
   DEFAULT_SIZE_CHART,
-  PRODUCT_CATEGORIES,
   PRODUCT_STATUSES,
   T_SHIRT_SIZES,
 } from "@/lib/constants/brand";
@@ -51,7 +50,7 @@ interface ProductFormState {
 
 const EMPTY_FORM: ProductFormState = {
   name: "",
-  category: PRODUCT_CATEGORIES[0],
+  category: "Heavyweight Tee",
   description: "",
   price: "185000",
   images: [],
@@ -86,7 +85,7 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
     setEditingProduct(product);
     setForm({
       name: product.name,
-      category: product.category || PRODUCT_CATEGORIES[0],
+      category: product.category || "Heavyweight Tee",
       description: product.description,
       price: String(product.price),
       images: product.images || [],
@@ -423,41 +422,20 @@ export function ProductsManager({ initialProducts }: ProductsManagerProps) {
             </div>
 
             <form onSubmit={handleSubmit} className="mt-6 space-y-5">
-              <div className="grid gap-4 sm:grid-cols-2">
-                <div>
-                  <label className="block font-mono text-[11px] text-zinc-400 uppercase">
-                    Nama Produk *
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={form.name}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, name: e.target.value }))
-                    }
-                    placeholder="IDIOTS.CIRCLE Heavyweight Boxy Tee"
-                    className="mt-1.5 w-full border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-white focus:border-white focus:outline-none"
-                  />
-                </div>
-
-                <div>
-                  <label className="block font-mono text-[11px] text-zinc-400 uppercase">
-                    Kategori *
-                  </label>
-                  <select
-                    value={form.category}
-                    onChange={(e) =>
-                      setForm((prev) => ({ ...prev, category: e.target.value }))
-                    }
-                    className="mt-1.5 w-full border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-white focus:border-white focus:outline-none"
-                  >
-                    {PRODUCT_CATEGORIES.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
+              <div>
+                <label className="block font-mono text-[11px] text-zinc-400 uppercase">
+                  Nama Produk *
+                </label>
+                <input
+                  type="text"
+                  required
+                  value={form.name}
+                  onChange={(e) =>
+                    setForm((prev) => ({ ...prev, name: e.target.value }))
+                  }
+                  placeholder="IDIOTS.CIRCLE Heavyweight Boxy Tee"
+                  className="mt-1.5 w-full border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 text-sm text-white focus:border-white focus:outline-none"
+                />
               </div>
 
               <div className="grid gap-4 sm:grid-cols-3">

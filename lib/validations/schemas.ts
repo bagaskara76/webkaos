@@ -16,7 +16,7 @@ export const sizeChartRowSchema = z.object({
 export const productSchema = z.object({
   name: z.string().trim().min(2, "Nama produk minimal 2 karakter").max(120),
   slug: z.string().trim().min(2).max(140).optional(),
-  category: z.string().trim().min(2, "Kategori wajib diisi").max(60),
+  category: z.string().trim().max(60).optional().default("Heavyweight Tee"),
   description: z.string().trim().min(10, "Deskripsi minimal 10 karakter").max(5000),
   price: z.coerce.number().int().min(1000, "Harga minimal Rp 1.000"),
   images: z.array(z.string().url()).max(10).default([]),
