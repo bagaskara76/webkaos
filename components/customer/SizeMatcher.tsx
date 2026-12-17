@@ -27,11 +27,11 @@ function recommendSize(
   chart: SizeChartRow[]
 ): RecommendationResult {
   // Estimate chest width (cm) and garment length (cm) from height & weight
-  // Base formula calibrated for Indonesian streetwear sizing
+  // Calibrated for Indonesian t-shirt sizing
   const estimatedChest =
-    37 + weightKg * 0.24 + (heightCm - 165) * 0.06 + (fit === "oversized" ? 2.5 : 0);
+    33 + weightKg * 0.23 + (heightCm - 165) * 0.04 + (fit === "oversized" ? 3 : 0);
   const estimatedLength =
-    heightCm * 0.42 + (weightKg > 80 ? 1.5 : 0) + (fit === "oversized" ? 2 : 0);
+    heightCm * 0.405 + (weightKg > 80 ? 1.5 : 0) + (fit === "oversized" ? 2.5 : 0);
 
   const validRows = chart.filter((row) =>
     availableSizes.length > 0 ? availableSizes.includes(row.size) : true
