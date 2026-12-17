@@ -5,6 +5,7 @@ import {
   Plus,
   Search,
   Download,
+  FileSpreadsheet,
   Eye,
   Pencil,
   Trash2,
@@ -28,6 +29,7 @@ import { Badge, getPaymentStatusVariant } from "@/components/ui/Badge";
 import { ConfirmDialog } from "@/components/ui/ConfirmDialog";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { useToast } from "@/components/ui/Toast";
+import { CustomerExcelImportModal } from "@/components/admin/CustomerExcelImportModal";
 
 export interface CustomerRow extends Customer {
   products?: { id: string; name: string; slug: string } | null;
@@ -72,6 +74,7 @@ export function CustomersManager({
 
   // Modals
   const [modalOpen, setModalOpen] = useState(false);
+  const [importModalOpen, setImportModalOpen] = useState(false);
   const [editing, setEditing] = useState<CustomerRow | null>(null);
   const [viewing, setViewing] = useState<CustomerRow | null>(null);
   const [deleteTarget, setDeleteTarget] = useState<CustomerRow | null>(null);
@@ -349,6 +352,14 @@ export function CustomersManager({
         </div>
 
         <div className="flex flex-wrap gap-3">
+          <button
+            type="button"
+            onClick={() => setImportModalOpen(true)}
+            className="inline-flex items-center gap-2 border border-zinc-700 px-4 py-2.5 font-mono text-xs text-zinc-200 uppercase transition hover:border-white"
+          >
+            <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-400" />
+            Import Excel
+          </button>
           <button
             type="button"
             onClick={handleExportCsv}
@@ -940,6 +951,14 @@ export function CustomersManager({
         loading={deleting}
         onConfirm={handleDelete}
         onCancel={() => setDeleteTarget(null)}
+      />
+
+      <CustomerExcelImportModal
+        open={importModalOpen}
+        products={products}
+        batches={batches}
+        onClose={() => setImportModalOpen(false)}
+        onImported={(newRows) => setCustomers((prev) => [...newRows, ...prev])}
       />
     </div>
   );
