@@ -15,7 +15,6 @@ const ITEMS_PER_PAGE = 8;
 
 export function CatalogBrowser({ products }: CatalogBrowserProps) {
   const [search, setSearch] = useState("");
-  const [selectedCategory, setSelectedCategory] = useState<string>("ALL");
   const [selectedStatus, setSelectedStatus] = useState<"ALL" | ProductStatus>(
     "ALL"
   );
@@ -24,11 +23,6 @@ export function CatalogBrowser({ products }: CatalogBrowserProps) {
   );
   const [visibleCount, setVisibleCount] = useState(ITEMS_PER_PAGE);
 
-  const categories = useMemo(() => {
-    const set = new Set(products.map((p) => p.category).filter(Boolean));
-    return ["ALL", ...Array.from(set)];
-  }, [products]);
-
   const filteredProducts = useMemo(() => {
     const q = search.trim().toLowerCase();
 
@@ -36,16 +30,12 @@ export function CatalogBrowser({ products }: CatalogBrowserProps) {
       const matchesSearch =
         !q ||
         product.name.toLowerCase().includes(q) ||
-        product.description.toLowerCase().includes(q) ||
-        product.category.toLowerCase().includes(q);
-
-      const matchesCategory =
-        selectedCategory === "ALL" || product.category === selectedCategory;
+        product.description.toLowerCase().includes(q);
 
       const matchesStatus =
         selectedStatus === "ALL" || product.status === selectedStatus;
 
-      return matchesSearch && matchesCategory && matchesStatus;
+      return matchesSearch && matchesStatus;
     });
 
     if (sortBy === "price-asc") {
@@ -58,7 +48,7 @@ export function CatalogBrowser({ products }: CatalogBrowserProps) {
       (a, b) =>
         new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
     );
-  }, [products, search, selectedCategory, selectedStatus, sortBy]);
+  }, [products, search, selectedStatus, sortBy]);
 
   const paginated = filteredProducts.slice(0, visibleCount);
   const hasMore = visibleCount < filteredProducts.length;
@@ -67,7 +57,7 @@ export function CatalogBrowser({ products }: CatalogBrowserProps) {
     <div className="space-y-8">
       {/* Filter & Search Bar */}
       <div className="grid gap-3 border border-zinc-800 bg-zinc-950 p-4 md:grid-cols-12">
-        <div className="relative md:col-span-5">
+        <div className="relative md:col-span-6">
           <Search className="pointer-events-none absolute top-1/2 left-3 h-4 w-4 -translate-y-1/2 text-zinc-500" />
           <input
             type="text"
@@ -82,24 +72,6 @@ export function CatalogBrowser({ products }: CatalogBrowserProps) {
         </div>
 
         <div className="md:col-span-3">
-          <select
-            value={selectedCategory}
-            onChange={(e) => {
-              setSelectedCategory(e.target.value);
-              setVisibleCount(ITEMS_PER_PAGE);
-            }}
-            aria-label="Filter kategori"
-            className="w-full border border-zinc-800 bg-zinc-900/60 px-3 py-2.5 text-sm text-white focus:border-white focus:outline-none"
-          >
-            {categories.map((cat) => (
-              <option key={cat} value={cat} className="bg-zinc-950">
-                {cat === "ALL" ? "Semua Kategori" : cat}
-              </option>
-            ))}
-          </select>
-        </div>
-
-        <div className="md:col-span-2">
           <select
             value={selectedStatus}
             onChange={(e) => {
@@ -120,7 +92,7 @@ export function CatalogBrowser({ products }: CatalogBrowserProps) {
           </select>
         </div>
 
-        <div className="md:col-span-2">
+        <div className="md:col-span-3">
           <select
             value={sortBy}
             onChange={(e) =>
@@ -148,12 +120,11 @@ export function CatalogBrowser({ products }: CatalogBrowserProps) {
           <SlidersHorizontal className="h-3.5 w-3.5" />
           Menampilkan {paginated.length} dari {filteredProducts.length} produk
         </p>
-        {search || selectedCategory !== "ALL" || selectedStatus !== "ALL" ? (
+        {search || selectedStatus !== "ALL" ? (
           <button
             type="button"
             onClick={() => {
               setSearch("");
-              setSelectedCategory("ALL");
               setSelectedStatus("ALL");
               setVisibleCount(ITEMS_PER_PAGE);
             }}
