@@ -190,7 +190,7 @@ export async function POST(request: Request) {
           derivedStatus = "Completed";
         } else if (idx === currentStageIndex) {
           derivedStatus =
-            stage === "PRE-ORDER CLOSED"
+            stage === "PRE-ORDER COMPLETED"
               ? "Completed"
               : (batch?.status as StageStatus) ||
                 recorded?.status ||

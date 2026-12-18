@@ -16,7 +16,7 @@ ALTER TABLE public.production_batches
       'FINISHING',
       'PRODUCTION COMPLETED',
       'SHIPPING / READY TO PICK UP',
-      'PRE-ORDER CLOSED'
+      'PRE-ORDER COMPLETED'
     )
   );
 
@@ -33,6 +33,6 @@ ALTER TABLE public.production_updates
       'FINISHING',
       'PRODUCTION COMPLETED',
       'SHIPPING / READY TO PICK UP',
-      'PRE-ORDER CLOSED'
+      'PRE-ORDER COMPLETED'
     )
   );
