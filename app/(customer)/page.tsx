@@ -46,7 +46,6 @@ const PO_STEPS = [
 
 export default async function HomePage() {
   const products = await getPublicProducts();
-  const featuredProducts = products.filter((p) => p.is_featured).slice(0, 4);
   const latestProducts = products.slice(0, 8);
 
   return (
@@ -118,52 +117,6 @@ export default async function HomePage() {
                 </div>
               </div>
             </div>
-          </div>
-        </div>
-      </section>
-
-      {/* FEATURED PRE-ORDER */}
-      <section className="border-b border-zinc-800/80 py-16 sm:py-20">
-        <div className="mx-auto max-w-7xl px-4 sm:px-6 lg:px-8">
-          <div className="flex flex-wrap items-end justify-between gap-4">
-            <div>
-              <p className="font-mono text-[11px] tracking-[0.3em] text-zinc-500 uppercase">
-                Selected Drops
-              </p>
-              <h2 className="mt-2 font-display text-2xl font-bold tracking-tight text-white uppercase sm:text-3xl">
-                Featured Pre-Order
-              </h2>
-            </div>
-            <Link
-              href="/catalog"
-              className="inline-flex items-center gap-1.5 font-mono text-xs tracking-widest text-zinc-300 uppercase transition hover:text-white"
-            >
-              Semua Produk
-              <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-
-          <div className="mt-10">
-            {featuredProducts.length > 0 ? (
-              <div className="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
-                {featuredProducts.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            ) : (
-              <EmptyState
-                title="Belum Ada Featured Pre-Order"
-                description="Produk PO unggulan yang ditandai oleh admin akan tampil secara otomatis di bagian ini."
-                action={
-                  <Link
-                    href="/catalog"
-                    className="inline-flex items-center gap-2 border border-zinc-700 px-5 py-2.5 font-mono text-xs tracking-wider text-white uppercase hover:border-white"
-                  >
-                    Buka Katalog
-                  </Link>
-                }
-              />
-            )}
           </div>
         </div>
       </section>
