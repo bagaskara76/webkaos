@@ -49,6 +49,7 @@ export const PRODUCTION_STAGES: ProductionStage[] = [
   "FINISHING",
   "PRODUCTION COMPLETED",
   "SHIPPING / READY TO PICK UP",
+  "PRE-ORDER CLOSED",
 ];
 
 export const PRODUCT_CATEGORIES = [

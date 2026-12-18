@@ -190,9 +190,11 @@ export async function POST(request: Request) {
           derivedStatus = "Completed";
         } else if (idx === currentStageIndex) {
           derivedStatus =
-            (batch?.status as StageStatus) ||
-            recorded?.status ||
-            "In Progress";
+            stage === "PRE-ORDER CLOSED"
+              ? "Completed"
+              : (batch?.status as StageStatus) ||
+                recorded?.status ||
+                "In Progress";
         }
 
         return {

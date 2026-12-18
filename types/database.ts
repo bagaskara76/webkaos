@@ -11,7 +11,8 @@ export type ProductionStage =
   | "PRODUCTION"
   | "FINISHING"
   | "PRODUCTION COMPLETED"
-  | "SHIPPING / READY TO PICK UP";
+  | "SHIPPING / READY TO PICK UP"
+  | "PRE-ORDER CLOSED";
 
 export type StageStatus = "Pending" | "In Progress" | "Completed";
 
