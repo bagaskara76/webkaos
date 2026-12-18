@@ -1,5 +1,6 @@
 import Link from "next/link";
 import Image from "next/image";
+import { Instagram } from "lucide-react";
 import { BRAND_DESCRIPTION, BRAND_NAME } from "@/lib/constants/brand";
 import { WhatsAppButton } from "@/components/layout/WhatsAppButton";
 
@@ -27,12 +28,21 @@ export function Footer() {
             <p className="mt-4 max-w-sm text-sm leading-relaxed text-zinc-400">
               {BRAND_DESCRIPTION}
             </p>
-            <div className="mt-6">
+            <div className="mt-6 flex flex-col items-start gap-2.5">
               <WhatsAppButton
                 label="Chat Admin (+62 895-3331-56694)"
                 variant="outline"
                 size="sm"
               />
+              <a
+                href="https://www.instagram.com/idiots.cicle/"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center gap-2 border border-zinc-700 bg-zinc-950 px-3 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-white uppercase transition hover:border-white hover:bg-zinc-900"
+              >
+                <Instagram className="h-3.5 w-3.5" />
+                <span>@idiots.cicle</span>
+              </a>
             </div>
           </div>
 
