@@ -35,13 +35,13 @@ export function Footer() {
                 size="sm"
               />
               <a
-                href="https://www.instagram.com/idiots.cicle/"
+                href="https://www.instagram.com/idiots.circle/"
                 target="_blank"
                 rel="noopener noreferrer"
                 className="inline-flex items-center justify-center gap-2 border border-zinc-700 bg-zinc-950 px-3 py-1.5 font-mono text-[11px] font-semibold tracking-wider text-white uppercase transition hover:border-white hover:bg-zinc-900"
               >
                 <Instagram className="h-3.5 w-3.5" />
-                <span>@idiots.cicle</span>
+                <span>@idiots.circle</span>
               </a>
             </div>
           </div>
