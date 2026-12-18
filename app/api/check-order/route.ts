@@ -186,12 +186,13 @@ export async function POST(request: Request) {
       const timeline = PRODUCTION_STAGES.map((stage, idx) => {
         const recorded = latestPerStage.get(stage);
         let derivedStatus: StageStatus = "Pending";
-        if (recorded) {
-          derivedStatus = recorded.status;
-        } else if (idx < currentStageIndex) {
+        if (idx < currentStageIndex) {
           derivedStatus = "Completed";
         } else if (idx === currentStageIndex) {
-          derivedStatus = (batch?.status as StageStatus) || "In Progress";
+          derivedStatus =
+            (batch?.status as StageStatus) ||
+            recorded?.status ||
+            "In Progress";
         }
 
         return {
