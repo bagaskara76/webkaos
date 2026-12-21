@@ -250,7 +250,7 @@ export default async function AdminDashboardPage() {
           </div>
 
           <div className="mt-4 divide-y divide-zinc-900">
-            {customerList.slice(0, 4).map((c) => {
+            {customerList.slice(0, 4).reverse().map((c) => {
               const prod = c.products as unknown as { name?: string } | null;
               return (
                 <div
@@ -273,7 +273,7 @@ export default async function AdminDashboardPage() {
               );
             })}
 
-            {recentUpdates.slice(0, 3).map((u) => {
+            {recentUpdates.slice(0, 3).reverse().map((u) => {
               const batch = u.production_batches as unknown as {
                 batch_name?: string;
                 current_stage?: ProductionStage;
