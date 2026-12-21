@@ -27,6 +27,16 @@ interface ExpenseItem {
   id: string;
   label: string;
   amount: string;
+  perOrder?: boolean;
+}
+
+function isPerOrderItem(item: ExpenseItem): boolean {
+  return Boolean(item.perOrder || item.id === "exp-vendor");
+}
+
+function calcItemTotal(item: ExpenseItem, orderCount: number): number {
+  const unitAmount = Math.max(0, Number(item.amount) || 0);
+  return isPerOrderItem(item) ? unitAmount * orderCount : unitAmount;
 }
 
 interface ProfitCalculatorProps {
@@ -35,7 +45,7 @@ interface ProfitCalculatorProps {
 }
 
 const DEFAULT_EXPENSES: ExpenseItem[] = [
-  { id: "exp-vendor", label: "Harga Kaos pada Vendor", amount: "0" },
+  { id: "exp-vendor", label: "Harga Kaos pada Vendor", amount: "0", perOrder: true },
   { id: "exp-sticker", label: "Cetak Stiker", amount: "0" },
   { id: "exp-design", label: "Jasa Membuat Desain", amount: "0" },
   { id: "exp-other", label: "Pritilan Lainnya (Plastik, Hangtag, dll.)", amount: "0" },
@@ -65,8 +75,11 @@ export function ProfitCalculator({
           if (saved) {
             const parsed = JSON.parse(saved) as ExpenseItem[];
             if (Array.isArray(parsed)) {
+              const prodOrderCount = customers.filter(
+                (c) => c.product_id === p.id
+              ).length;
               total += parsed.reduce(
-                (s, item) => s + Math.max(0, Number(item.amount) || 0),
+                (s, item) => s + calcItemTotal(item, prodOrderCount),
                 0
               );
             }
@@ -92,7 +105,7 @@ export function ProfitCalculator({
     } catch {
       setExpenses(DEFAULT_EXPENSES);
     }
-  }, [storageKey, isAllProducts, products]);
+  }, [storageKey, isAllProducts, products, customers]);
 
   function updateExpenses(next: ExpenseItem[]) {
     setExpenses(next);
@@ -163,10 +176,7 @@ export function ProfitCalculator({
 
     const totalModal = isAllProducts
       ? allExpensesSum
-      : expenses.reduce(
-          (sum, item) => sum + Math.max(0, Number(item.amount) || 0),
-          0
-        );
+      : expenses.reduce((sum, item) => sum + calcItemTotal(item, qty), 0);
     const profitBersih = omset - totalModal;
     const marginPct = omset > 0 ? (profitBersih / omset) * 100 : 0;
 
@@ -371,6 +381,12 @@ export function ProfitCalculator({
                   placeholder="0"
                   className="w-full border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 font-mono text-sm text-white placeholder:text-zinc-600 focus:border-white focus:outline-none"
                 />
+                {isPerOrderItem(item) ? (
+                  <p className="mt-1 font-mono text-[11px] text-amber-300">
+                    × {metrics.qty} pesanan ={" "}
+                    {formatIDR(calcItemTotal(item, metrics.qty))}
+                  </p>
+                ) : null}
               </div>
 
               <div className="flex justify-end sm:col-span-1">
