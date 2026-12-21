@@ -8,9 +8,11 @@ import {
   Percent,
   Plus,
   Trash2,
+  Save,
 } from "lucide-react";
 import type { Product } from "@/types/database";
 import { formatIDR } from "@/lib/utils/format";
+import { useToast } from "@/components/ui/Toast";
 
 export interface ProfitCustomerItem {
   id: string;
@@ -43,6 +45,7 @@ export function ProfitCalculator({
   products,
   customers,
 }: ProfitCalculatorProps) {
+  const { showToast } = useToast();
   const [selectedProductId, setSelectedProductId] = useState<string>("ALL");
   const [expenses, setExpenses] = useState<ExpenseItem[]>(DEFAULT_EXPENSES);
 
@@ -102,6 +105,19 @@ export function ProfitCalculator({
       return;
     }
     updateExpenses(expenses.filter((item) => item.id !== id));
+  }
+
+  function handleSaveExpenses() {
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(expenses));
+      const productLabel =
+        selectedProductId === "ALL"
+          ? "Semua Produk"
+          : products.find((p) => p.id === selectedProductId)?.name || "Produk";
+      showToast(`Pengeluaran untuk ${productLabel} berhasil disimpan.`, "success");
+    } catch {
+      showToast("Gagal menyimpan pengeluaran ke browser.", "error");
+    }
   }
 
   const filteredCustomers = useMemo(() => {
@@ -256,14 +272,24 @@ export function ProfitCalculator({
               menghapus item sesuai kebutuhan.
             </p>
           </div>
-          <button
-            type="button"
-            onClick={addExpenseRow}
-            className="inline-flex items-center gap-1.5 bg-white px-4 py-2 font-mono text-xs font-bold text-zinc-950 uppercase transition hover:bg-zinc-200"
-          >
-            <Plus className="h-3.5 w-3.5" />
-            Tambah Item
-          </button>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              onClick={addExpenseRow}
+              className="inline-flex items-center gap-1.5 border border-zinc-700 bg-zinc-950 px-4 py-2 font-mono text-xs font-semibold text-white uppercase transition hover:border-white"
+            >
+              <Plus className="h-3.5 w-3.5" />
+              Tambah Item
+            </button>
+            <button
+              type="button"
+              onClick={handleSaveExpenses}
+              className="inline-flex items-center gap-1.5 bg-white px-4 py-2 font-mono text-xs font-bold text-zinc-950 uppercase transition hover:bg-zinc-200"
+            >
+              <Save className="h-3.5 w-3.5" />
+              Simpan
+            </button>
+          </div>
         </div>
 
         <div className="mt-5 space-y-3">
