@@ -11,6 +11,8 @@ import {
   PackageCheck,
 } from "lucide-react";
 import { createServerSupabaseClient } from "@/lib/supabase/server";
+import { PRODUCTION_STAGES } from "@/lib/constants/brand";
+import type { ProductionStage, StageStatus } from "@/types/database";
 import { formatIDR, formatIndonesianDate } from "@/lib/utils/format";
 import { Badge, getPaymentStatusVariant, getStageStatusVariant } from "@/components/ui/Badge";
 import { OverviewCharts } from "@/components/admin/OverviewCharts";
@@ -39,7 +41,7 @@ export default async function AdminDashboardPage() {
       .order("updated_at", { ascending: false }),
     supabase
       .from("production_updates")
-      .select("id, batch_id, stage, status, description, updated_at, production_batches(batch_name, products(name))")
+      .select("id, batch_id, stage, status, description, updated_at, production_batches(batch_name, current_stage, products(name))")
       .order("updated_at", { ascending: false })
       .limit(6),
   ]);
@@ -274,8 +276,21 @@ export default async function AdminDashboardPage() {
             {recentUpdates.slice(0, 3).map((u) => {
               const batch = u.production_batches as unknown as {
                 batch_name?: string;
+                current_stage?: ProductionStage;
                 products?: { name?: string } | null;
               } | null;
+              const currentIdx = batch?.current_stage
+                ? PRODUCTION_STAGES.indexOf(batch.current_stage)
+                : -1;
+              const itemIdx = PRODUCTION_STAGES.indexOf(
+                u.stage as ProductionStage
+              );
+              const effectiveStatus: StageStatus =
+                (currentIdx >= 0 && itemIdx < currentIdx) ||
+                u.stage === "PRE-ORDER COMPLETED"
+                  ? "Completed"
+                  : (u.status as StageStatus);
+
               return (
                 <div
                   key={u.id}
@@ -290,8 +305,8 @@ export default async function AdminDashboardPage() {
                       {formatIndonesianDate(u.updated_at)}
                     </p>
                   </div>
-                  <Badge variant={getStageStatusVariant(u.status)}>
-                    {u.status}
+                  <Badge variant={getStageStatusVariant(effectiveStatus)}>
+                    {effectiveStatus}
                   </Badge>
                 </div>
               );
