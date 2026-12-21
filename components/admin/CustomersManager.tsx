@@ -361,8 +361,9 @@ export function CustomersManager({
         [
           "Order ID",
           "Nama Lengkap",
-          "WhatsApp",
+          "Alamat",
           "Kode Pos",
+          "WhatsApp",
           "Produk",
           "Varian",
           "Total",
@@ -374,8 +375,9 @@ export function CustomersManager({
       body: filteredCustomers.map((c) => [
         c.order_id,
         c.full_name,
-        c.whatsapp_number,
+        c.address,
         c.postal_code,
+        c.whatsapp_number,
         c.products?.name || "-",
         `${c.color} / ${c.size}`,
         formatIDR(c.total_price),
