@@ -49,9 +49,36 @@ export function ProfitCalculator({
   const [selectedProductId, setSelectedProductId] = useState<string>("ALL");
   const [expenses, setExpenses] = useState<ExpenseItem[]>(DEFAULT_EXPENSES);
 
+  const isAllProducts = selectedProductId === "ALL";
   const storageKey = `idiots-circle-expenses-${selectedProductId}`;
 
+  const [allExpensesSum, setAllExpensesSum] = useState<number>(0);
+
   useEffect(() => {
+    if (isAllProducts) {
+      let total = 0;
+      for (const p of products) {
+        try {
+          const saved = window.localStorage.getItem(
+            `idiots-circle-expenses-${p.id}`
+          );
+          if (saved) {
+            const parsed = JSON.parse(saved) as ExpenseItem[];
+            if (Array.isArray(parsed)) {
+              total += parsed.reduce(
+                (s, item) => s + Math.max(0, Number(item.amount) || 0),
+                0
+              );
+            }
+          }
+        } catch {
+          // Ignore parse errors
+        }
+      }
+      setAllExpensesSum(total);
+      return;
+    }
+
     try {
       const saved = window.localStorage.getItem(storageKey);
       if (saved) {
@@ -65,7 +92,7 @@ export function ProfitCalculator({
     } catch {
       setExpenses(DEFAULT_EXPENSES);
     }
-  }, [storageKey]);
+  }, [storageKey, isAllProducts, products]);
 
   function updateExpenses(next: ExpenseItem[]) {
     setExpenses(next);
@@ -134,10 +161,12 @@ export function ProfitCalculator({
       0
     );
 
-    const totalModal = expenses.reduce(
-      (sum, item) => sum + Math.max(0, Number(item.amount) || 0),
-      0
-    );
+    const totalModal = isAllProducts
+      ? allExpensesSum
+      : expenses.reduce(
+          (sum, item) => sum + Math.max(0, Number(item.amount) || 0),
+          0
+        );
     const profitBersih = omset - totalModal;
     const marginPct = omset > 0 ? (profitBersih / omset) * 100 : 0;
 
@@ -150,7 +179,7 @@ export function ProfitCalculator({
       profitBersih,
       marginPct,
     };
-  }, [filteredCustomers, expenses]);
+  }, [filteredCustomers, expenses, isAllProducts, allExpensesSum]);
 
   return (
     <div className="space-y-8">
@@ -217,7 +246,9 @@ export function ProfitCalculator({
             {formatIDR(metrics.totalModal)}
           </p>
           <p className="mt-1.5 font-mono text-[11px] text-zinc-500">
-            Dari {expenses.length} item pengeluaran
+            {isAllProducts
+              ? `Akumulasi dari ${products.length} ART`
+              : `Dari ${expenses.length} item pengeluaran`}
           </p>
         </div>
 
@@ -260,8 +291,21 @@ export function ProfitCalculator({
         </div>
       </div>
 
-      {/* Itemized Expenses List */}
-      <div className="border border-zinc-800 bg-zinc-950 p-5 sm:p-6">
+      {/* Itemized Expenses List (Only shown when a specific ART is selected) */}
+      {isAllProducts ? (
+        <div className="border border-zinc-800 bg-zinc-950 p-6 text-center">
+          <p className="font-mono text-xs font-semibold text-white uppercase">
+            Ringkasan Semua Produk (Akumulasi Otomatis)
+          </p>
+          <p className="mt-2 text-xs text-zinc-400">
+            Total pengeluaran di atas dihitung otomatis dari masing-masing ART
+            t-shirt. Pilih salah satu produk pada{" "}
+            <strong className="text-white">Filter Produk</strong> di kanan atas
+            untuk mengisi atau mengubah rincian pengeluaran per ART.
+          </p>
+        </div>
+      ) : (
+        <div className="border border-zinc-800 bg-zinc-950 p-5 sm:p-6">
         <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
           <div>
             <h2 className="font-display text-base font-semibold text-white uppercase">
@@ -350,6 +394,7 @@ export function ProfitCalculator({
           </span>
         </div>
       </div>
+      )}
     </div>
   );
 }
