@@ -1,11 +1,14 @@
 "use client";
 
 import { useMemo, useState, type FormEvent } from "react";
+import { jsPDF } from "jspdf";
+import autoTable from "jspdf-autotable";
 import {
   Plus,
   Search,
   Download,
   FileSpreadsheet,
+  FileText,
   Eye,
   Pencil,
   Trash2,
@@ -338,6 +341,57 @@ export function CustomersManager({
     showToast("Data customer berhasil diexport ke CSV.", "success");
   }
 
+  function handleExportPdf() {
+    const doc = new jsPDF({ orientation: "landscape", unit: "mm", format: "a4" });
+    const today = new Date().toISOString().slice(0, 10);
+
+    doc.setFontSize(14);
+    doc.text("IDIOTS.CIRCLE — Daftar Customer Pre-Order", 14, 15);
+    doc.setFontSize(9);
+    doc.setTextColor(100);
+    doc.text(
+      `Tanggal Export: ${formatIndonesianDate(new Date())} | Total: ${filteredCustomers.length} pesanan`,
+      14,
+      21
+    );
+
+    autoTable(doc, {
+      startY: 26,
+      head: [
+        [
+          "Order ID",
+          "Nama Lengkap",
+          "WhatsApp",
+          "Kode Pos",
+          "Produk",
+          "Varian",
+          "Total",
+          "DP",
+          "Sisa",
+          "Status",
+        ],
+      ],
+      body: filteredCustomers.map((c) => [
+        c.order_id,
+        c.full_name,
+        c.whatsapp_number,
+        c.postal_code,
+        c.products?.name || "-",
+        `${c.color} / ${c.size}`,
+        formatIDR(c.total_price),
+        formatIDR(c.dp_amount),
+        formatIDR(c.remaining_payment),
+        c.payment_status,
+      ]),
+      styles: { fontSize: 8, cellPadding: 2.5 },
+      headStyles: { fillColor: [24, 24, 27], textColor: [255, 255, 255] },
+      alternateRowStyles: { fillColor: [245, 245, 245] },
+    });
+
+    doc.save(`idiots-circle-customers-${today}.pdf`);
+    showToast("Data customer berhasil diexport ke PDF.", "success");
+  }
+
   return (
     <div className="space-y-6">
       {/* Header */}
@@ -359,6 +413,15 @@ export function CustomersManager({
           >
             <FileSpreadsheet className="h-3.5 w-3.5 text-emerald-400" />
             Import Excel
+          </button>
+          <button
+            type="button"
+            onClick={handleExportPdf}
+            disabled={filteredCustomers.length === 0}
+            className="inline-flex items-center gap-2 border border-zinc-700 px-4 py-2.5 font-mono text-xs text-zinc-200 uppercase transition hover:border-white disabled:opacity-40"
+          >
+            <FileText className="h-3.5 w-3.5" />
+            Export PDF
           </button>
           <button
             type="button"
