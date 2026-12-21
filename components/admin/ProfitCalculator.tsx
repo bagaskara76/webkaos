@@ -1,7 +1,14 @@
 "use client";
 
-import { useMemo, useState } from "react";
-import { TrendingUp, Calculator, Wallet, Percent } from "lucide-react";
+import { useEffect, useMemo, useState } from "react";
+import {
+  TrendingUp,
+  Calculator,
+  Wallet,
+  Percent,
+  Plus,
+  Trash2,
+} from "lucide-react";
 import type { Product } from "@/types/database";
 import { formatIDR } from "@/lib/utils/format";
 
@@ -14,18 +21,88 @@ export interface ProfitCustomerItem {
   payment_status: string;
 }
 
+interface ExpenseItem {
+  id: string;
+  label: string;
+  amount: string;
+}
+
 interface ProfitCalculatorProps {
   products: Pick<Product, "id" | "name" | "price">[];
   customers: ProfitCustomerItem[];
 }
+
+const DEFAULT_EXPENSES: ExpenseItem[] = [
+  { id: "exp-vendor", label: "Harga Kaos pada Vendor", amount: "0" },
+  { id: "exp-sticker", label: "Cetak Stiker", amount: "0" },
+  { id: "exp-design", label: "Jasa Membuat Desain", amount: "0" },
+  { id: "exp-other", label: "Pritilan Lainnya (Plastik, Hangtag, dll.)", amount: "0" },
+];
 
 export function ProfitCalculator({
   products,
   customers,
 }: ProfitCalculatorProps) {
   const [selectedProductId, setSelectedProductId] = useState<string>("ALL");
-  const [hppPerPcs, setHppPerPcs] = useState<string>("65000");
-  const [operationalCost, setOperationalCost] = useState<string>("0");
+  const [expenses, setExpenses] = useState<ExpenseItem[]>(DEFAULT_EXPENSES);
+
+  const storageKey = `idiots-circle-expenses-${selectedProductId}`;
+
+  useEffect(() => {
+    try {
+      const saved = window.localStorage.getItem(storageKey);
+      if (saved) {
+        const parsed = JSON.parse(saved) as ExpenseItem[];
+        if (Array.isArray(parsed) && parsed.length > 0) {
+          setExpenses(parsed);
+          return;
+        }
+      }
+      setExpenses(DEFAULT_EXPENSES);
+    } catch {
+      setExpenses(DEFAULT_EXPENSES);
+    }
+  }, [storageKey]);
+
+  function updateExpenses(next: ExpenseItem[]) {
+    setExpenses(next);
+    try {
+      window.localStorage.setItem(storageKey, JSON.stringify(next));
+    } catch {
+      // Ignore storage errors
+    }
+  }
+
+  function addExpenseRow() {
+    updateExpenses([
+      ...expenses,
+      {
+        id: `exp-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+        label: "",
+        amount: "0",
+      },
+    ]);
+  }
+
+  function updateExpenseRow(
+    id: string,
+    field: "label" | "amount",
+    value: string
+  ) {
+    updateExpenses(
+      expenses.map((item) =>
+        item.id === id ? { ...item, [field]: value } : item
+      )
+    );
+  }
+
+  function removeExpenseRow(id: string) {
+    if (expenses.length <= 1) {
+      updateExpenses([{ id: `exp-${Date.now()}`, label: "", amount: "0" }]);
+      return;
+    }
+    updateExpenses(expenses.filter((item) => item.id !== id));
+  }
 
   const filteredCustomers = useMemo(() => {
     if (selectedProductId === "ALL") return customers;
@@ -41,12 +118,11 @@ export function ProfitCalculator({
       0
     );
 
-    const hppUnit = Math.max(0, Number(hppPerPcs) || 0);
-    const opsCost = Math.max(0, Number(operationalCost) || 0);
-
-    const totalHpp = qty * hppUnit;
-    const labaKotor = omset - totalHpp;
-    const profitBersih = labaKotor - opsCost;
+    const totalModal = expenses.reduce(
+      (sum, item) => sum + Math.max(0, Number(item.amount) || 0),
+      0
+    );
+    const profitBersih = omset - totalModal;
     const marginPct = omset > 0 ? (profitBersih / omset) * 100 : 0;
 
     return {
@@ -54,54 +130,32 @@ export function ProfitCalculator({
       omset,
       danaMasuk,
       sisaTagihan,
-      totalHpp,
-      opsCost,
-      labaKotor,
+      totalModal,
       profitBersih,
       marginPct,
     };
-  }, [filteredCustomers, hppPerPcs, operationalCost]);
-
-  const perProductBreakdown = useMemo(() => {
-    const hppUnit = Math.max(0, Number(hppPerPcs) || 0);
-    return products.map((p) => {
-      const orders = customers.filter((c) => c.product_id === p.id);
-      const qty = orders.length;
-      const omset = orders.reduce((s, c) => s + c.total_price, 0);
-      const totalHpp = qty * hppUnit;
-      const labaKotor = omset - totalHpp;
-      return {
-        id: p.id,
-        name: p.name,
-        qty,
-        omset,
-        totalHpp,
-        labaKotor,
-      };
-    });
-  }, [products, customers, hppPerPcs]);
+  }, [filteredCustomers, expenses]);
 
   return (
     <div className="space-y-8">
       {/* Header */}
-      <div className="border-b border-zinc-800 pb-6">
-        <p className="font-mono text-[11px] tracking-[0.3em] text-zinc-500 uppercase">
-          Financial Analytics
-        </p>
-        <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white uppercase sm:text-3xl">
-          Hitung Profit, Omset & Laba Kotor
-        </h1>
-        <p className="mt-2 text-xs text-zinc-400">
-          Kalkulasi otomatis dari data pesanan customer aktual di database.
-          Masukkan modal produksi (HPP) per pcs dan biaya operasional untuk
-          menghitung laba kotor dan profit bersih.
-        </p>
-      </div>
-
-      {/* Controls */}
-      <div className="grid gap-4 border border-zinc-800 bg-zinc-950 p-5 sm:grid-cols-3">
+      <div className="flex flex-wrap items-end justify-between gap-4 border-b border-zinc-800 pb-6">
         <div>
-          <label className="block font-mono text-[11px] text-zinc-400 uppercase">
+          <p className="font-mono text-[11px] tracking-[0.3em] text-zinc-500 uppercase">
+            Financial Analytics
+          </p>
+          <h1 className="mt-1.5 font-display text-2xl font-bold tracking-tight text-white uppercase sm:text-3xl">
+            Hitung Profit, Omset & Pengeluaran
+          </h1>
+          <p className="mt-2 text-xs text-zinc-400">
+            Omset dihitung otomatis dari data pesanan customer. Catat semua
+            biaya (kaos vendor, stiker, jasa desain, pritilan, dll.) di bawah
+            ini untuk menghitung profit bersih.
+          </p>
+        </div>
+
+        <div className="w-full sm:w-64">
+          <label className="block font-mono text-[10px] text-zinc-400 uppercase">
             Filter Produk
           </label>
           <select
@@ -116,34 +170,6 @@ export function ProfitCalculator({
               </option>
             ))}
           </select>
-        </div>
-
-        <div>
-          <label className="block font-mono text-[11px] text-zinc-400 uppercase">
-            Modal / HPP per Pcs (IDR)
-          </label>
-          <input
-            type="number"
-            min={0}
-            value={hppPerPcs}
-            onChange={(e) => setHppPerPcs(e.target.value)}
-            placeholder="65000"
-            className="mt-1.5 w-full border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 font-mono text-sm text-white focus:border-white focus:outline-none"
-          />
-        </div>
-
-        <div>
-          <label className="block font-mono text-[11px] text-zinc-400 uppercase">
-            Biaya Operasional Lainnya (IDR)
-          </label>
-          <input
-            type="number"
-            min={0}
-            value={operationalCost}
-            onChange={(e) => setOperationalCost(e.target.value)}
-            placeholder="0"
-            className="mt-1.5 w-full border border-zinc-800 bg-zinc-900 px-3.5 py-2.5 font-mono text-sm text-white focus:border-white focus:outline-none"
-          />
         </div>
       </div>
 
@@ -167,31 +193,31 @@ export function ProfitCalculator({
         <div className="border border-zinc-800 bg-zinc-950 p-5">
           <div className="flex items-center justify-between text-zinc-500">
             <span className="font-mono text-[10px] tracking-wider uppercase">
-              Total Modal Produksi (HPP)
+              Total Pengeluaran / Modal
             </span>
             <Calculator className="h-4 w-4 text-zinc-400" />
           </div>
-          <p className="mt-3 font-mono text-2xl font-bold text-zinc-200">
-            {formatIDR(metrics.totalHpp)}
+          <p className="mt-3 font-mono text-2xl font-bold text-amber-300">
+            {formatIDR(metrics.totalModal)}
           </p>
           <p className="mt-1.5 font-mono text-[11px] text-zinc-500">
-            {metrics.qty} pcs × {formatIDR(Number(hppPerPcs) || 0)}
+            Dari {expenses.length} item pengeluaran
           </p>
         </div>
 
         <div className="border border-zinc-800 bg-zinc-950 p-5">
           <div className="flex items-center justify-between text-zinc-500">
             <span className="font-mono text-[10px] tracking-wider uppercase">
-              Laba Kotor (Omset - HPP)
+              Profit / Laba Bersih
             </span>
             <TrendingUp className="h-4 w-4 text-emerald-400" />
           </div>
           <p
             className={`mt-3 font-mono text-2xl font-bold ${
-              metrics.labaKotor >= 0 ? "text-emerald-400" : "text-rose-400"
+              metrics.profitBersih >= 0 ? "text-emerald-400" : "text-rose-400"
             }`}
           >
-            {formatIDR(metrics.labaKotor)}
+            {formatIDR(metrics.profitBersih)}
           </p>
           <p className="mt-1.5 font-mono text-[11px] text-zinc-500">
             Sisa Piutang: {formatIDR(metrics.sisaTagihan)}
@@ -201,68 +227,101 @@ export function ProfitCalculator({
         <div className="border border-zinc-800 bg-zinc-950 p-5">
           <div className="flex items-center justify-between text-zinc-500">
             <span className="font-mono text-[10px] tracking-wider uppercase">
-              Profit Bersih
+              Margin Profit
             </span>
             <Percent className="h-4 w-4 text-emerald-400" />
           </div>
           <p
             className={`mt-3 font-mono text-2xl font-bold ${
-              metrics.profitBersih >= 0 ? "text-emerald-400" : "text-rose-400"
+              metrics.marginPct >= 0 ? "text-emerald-400" : "text-rose-400"
             }`}
           >
-            {formatIDR(metrics.profitBersih)}
+            {metrics.marginPct.toFixed(1)}%
           </p>
-          <p className="mt-1.5 font-mono text-[11px] text-zinc-400">
-            Margin: {metrics.marginPct.toFixed(1)}%
+          <p className="mt-1.5 font-mono text-[11px] text-zinc-500">
+            Omset − Total Pengeluaran
           </p>
         </div>
       </div>
 
-      {/* Per-Product Breakdown Table */}
-      <div className="border border-zinc-800 bg-zinc-950">
-        <div className="border-b border-zinc-800 px-5 py-4">
-          <h2 className="font-display text-base font-semibold text-white uppercase">
-            Rincian Omset & Laba Kotor per Produk
-          </h2>
+      {/* Itemized Expenses List */}
+      <div className="border border-zinc-800 bg-zinc-950 p-5 sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-800 pb-4">
+          <div>
+            <h2 className="font-display text-base font-semibold text-white uppercase">
+              Daftar Pengeluaran & Modal Produksi
+            </h2>
+            <p className="mt-1 text-xs text-zinc-500">
+              Tulis nama pengeluaran dan nominalnya. Anda bisa menambah atau
+              menghapus item sesuai kebutuhan.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={addExpenseRow}
+            className="inline-flex items-center gap-1.5 bg-white px-4 py-2 font-mono text-xs font-bold text-zinc-950 uppercase transition hover:bg-zinc-200"
+          >
+            <Plus className="h-3.5 w-3.5" />
+            Tambah Item
+          </button>
         </div>
 
-        <div className="overflow-x-auto">
-          <table className="w-full text-left text-xs">
-            <thead className="border-b border-zinc-800 bg-zinc-900/70 font-mono text-[10px] tracking-wider text-zinc-400 uppercase">
-              <tr>
-                <th className="px-4 py-3">Produk</th>
-                <th className="px-4 py-3">Qty Terjual</th>
-                <th className="px-4 py-3">Omset</th>
-                <th className="px-4 py-3">Total HPP</th>
-                <th className="px-4 py-3">Laba Kotor</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-zinc-900">
-              {perProductBreakdown.map((item) => (
-                <tr key={item.id} className="hover:bg-zinc-900/40">
-                  <td className="px-4 py-3 font-medium text-white">
-                    {item.name}
-                  </td>
-                  <td className="px-4 py-3 font-mono text-zinc-300">
-                    {item.qty} pcs
-                  </td>
-                  <td className="px-4 py-3 font-mono text-white">
-                    {formatIDR(item.omset)}
-                  </td>
-                  <td className="px-4 py-3 font-mono text-zinc-400">
-                    {formatIDR(item.totalHpp)}
-                  </td>
-                  <td
-                    className={`px-4 py-3 font-mono font-semibold ${
-                      item.labaKotor >= 0 ? "text-emerald-400" : "text-rose-400"
-                    }`}
-                  >
-                    {formatIDR(item.labaKotor)}
-                  </td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+        <div className="mt-5 space-y-3">
+          {expenses.map((item, idx) => (
+            <div
+              key={item.id}
+              className="grid gap-3 border border-zinc-900 bg-zinc-900/30 p-3 sm:grid-cols-12 sm:items-center"
+            >
+              <div className="sm:col-span-7">
+                <label className="block font-mono text-[10px] text-zinc-500 uppercase sm:hidden">
+                  Nama Pengeluaran #{idx + 1}
+                </label>
+                <input
+                  type="text"
+                  value={item.label}
+                  onChange={(e) =>
+                    updateExpenseRow(item.id, "label", e.target.value)
+                  }
+                  placeholder={`Contoh: Harga Kaos Vendor / Stiker / Desain`}
+                  className="w-full border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 text-sm text-white placeholder:text-zinc-600 focus:border-white focus:outline-none"
+                />
+              </div>
+
+              <div className="sm:col-span-4">
+                <label className="block font-mono text-[10px] text-zinc-500 uppercase sm:hidden">
+                  Harga / Nominal (IDR)
+                </label>
+                <input
+                  type="number"
+                  min={0}
+                  value={item.amount}
+                  onChange={(e) =>
+                    updateExpenseRow(item.id, "amount", e.target.value)
+                  }
+                  placeholder="0"
+                  className="w-full border border-zinc-800 bg-zinc-950 px-3.5 py-2.5 font-mono text-sm text-white placeholder:text-zinc-600 focus:border-white focus:outline-none"
+                />
+              </div>
+
+              <div className="flex justify-end sm:col-span-1">
+                <button
+                  type="button"
+                  onClick={() => removeExpenseRow(item.id)}
+                  className="inline-flex items-center justify-center border border-rose-500/30 bg-rose-500/10 p-2.5 text-rose-300 transition hover:bg-rose-500/20"
+                  aria-label="Hapus item"
+                >
+                  <Trash2 className="h-4 w-4" />
+                </button>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-5 flex flex-wrap items-center justify-between gap-3 border-t border-zinc-800 pt-4 font-mono text-sm">
+          <span className="text-zinc-400 uppercase">Total Pengeluaran:</span>
+          <span className="text-lg font-bold text-amber-300">
+            {formatIDR(metrics.totalModal)}
+          </span>
         </div>
       </div>
     </div>
