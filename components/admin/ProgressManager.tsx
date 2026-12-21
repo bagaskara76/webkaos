@@ -399,20 +399,31 @@ export function ProgressManager({
               </h3>
               <div className="mt-4 space-y-4">
                 {sortedHistory.length > 0 ? (
-                  sortedHistory.map((item) => (
-                    <div
-                      key={item.id}
-                      className="flex flex-col gap-3 border border-zinc-800/80 bg-zinc-900/30 p-4 sm:flex-row sm:items-start sm:justify-between"
-                    >
-                      <div className="space-y-1.5">
-                        <div className="flex flex-wrap items-center gap-2">
-                          <span className="font-display text-sm font-semibold text-white">
-                            {item.stage}
-                          </span>
-                          <Badge variant={getStageStatusVariant(item.status)}>
-                            {item.status}
-                          </Badge>
-                        </div>
+                  sortedHistory.map((item) => {
+                    const currentStageIdx = PRODUCTION_STAGES.indexOf(
+                      activeBatch.current_stage
+                    );
+                    const itemStageIdx = PRODUCTION_STAGES.indexOf(item.stage);
+                    const effectiveStatus: StageStatus =
+                      itemStageIdx < currentStageIdx ||
+                      item.stage === "PRE-ORDER COMPLETED"
+                        ? "Completed"
+                        : item.status;
+
+                    return (
+                      <div
+                        key={item.id}
+                        className="flex flex-col gap-3 border border-zinc-800/80 bg-zinc-900/30 p-4 sm:flex-row sm:items-start sm:justify-between"
+                      >
+                        <div className="space-y-1.5">
+                          <div className="flex flex-wrap items-center gap-2">
+                            <span className="font-display text-sm font-semibold text-white">
+                              {item.stage}
+                            </span>
+                            <Badge variant={getStageStatusVariant(effectiveStatus)}>
+                              {effectiveStatus}
+                            </Badge>
+                          </div>
                         {item.description ? (
                           <p className="text-xs text-zinc-300">
                             {item.description}
@@ -440,8 +451,9 @@ export function ProgressManager({
                           />
                         </a>
                       ) : null}
-                    </div>
-                  ))
+                      </div>
+                    );
+                  })
                 ) : (
                   <p className="text-xs text-zinc-500">
                     Belum ada riwayat update pada batch ini.
