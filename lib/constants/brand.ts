@@ -33,7 +33,7 @@ export const DEFAULT_SIZE_CHART: SizeChartRow[] = [
   { size: "XXXL", chest_cm: 65, length_cm: 82, sleeve_cm: 26 },
 ];
 
-export const PRODUCT_STATUSES: ProductStatus[] = ["OPEN", "CLOSED", "SOLD OUT"];
+export const PRODUCT_STATUSES: ProductStatus[] = ["OPEN", "CLOSED"];
 
 export const PAYMENT_STATUSES: PaymentStatus[] = [
   "BELUM BAYAR",

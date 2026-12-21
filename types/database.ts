@@ -1,4 +1,4 @@
-export type ProductStatus = "OPEN" | "CLOSED" | "SOLD OUT";
+export type ProductStatus = "OPEN" | "CLOSED";
 
 export type TShirtSize = "S" | "M" | "L" | "XL" | "XXL" | "XXXL";
 
