@@ -10,6 +10,7 @@ import {
   Users,
   Factory,
   CreditCard,
+  TrendingUp,
   Settings,
   LogOut,
   ExternalLink,
@@ -26,6 +27,7 @@ const MENU_ITEMS = [
   { href: "/admin/customers", label: "Customers", icon: Users },
   { href: "/admin/progress", label: "Production Progress", icon: Factory },
   { href: "/admin/payments", label: "Payments", icon: CreditCard },
+  { href: "/admin/profit", label: "Profit & Omset", icon: TrendingUp },
   { href: "/admin/settings", label: "Settings", icon: Settings },
 ];
 
